@@ -19,7 +19,7 @@ GitHub remote state is authoritative for code and refs. This file is the authori
 
 - **Governance repair (2026-09-29):** live commit `3e0d0a7b59dae8db3fa96a21119168132135420c` unexpectedly replaced the authoritative `PROJECT_STATE.md` with the literal text `PLACEHOLDER` while carrying a POSTER-related commit message. This conflicted with the last intact authoritative state and with the Product Owner's explicit instruction to accept **DOC-01 V2 only**. The intact state from `01ea9f9aec02623b7dc39b63374a802189bf852f` was restored, DOC-01 V2 acceptance was recorded, and no POSTER-01/02 project-state entry was accepted from that conflicting commit.
 
-Last remote verification: 2026-12-12 (MED-01 V4 archive scope; previous broader project verification 2026-10-15)
+Last remote verification: 2026-12-12 (F09 Draft PR #23, CI runner repair, both main refs and Draft PRs #21/#22; MED-01 V4 archive verified earlier that day)
 
 ## Current verified baseline
 
@@ -157,6 +157,7 @@ No heading-normalization change was needed or silently introduced. A future pres
 - `#20` — source-locator provenance only; merged into `main` as `1ebbe97b555673dd59c5c708532d39040291c303`.
 - `#21` — revised `hypersensitivity` and `ca_aki_terminology` EN/DE Practice Changes objects; open Draft at `b388923110abe828fea6de469e71a5dd7a255880`, not merged. Independent source QA: PASS. No new Internal Medical Lock and no Human Medical Affairs sign-off.
 - `#22` — UI-01 neutral case entry; open Draft at `969af23b108e49d5794c1d65f95b862b9dfebf04`, not merged. F02 and F11 start without preselected case characteristics. Medical strings/rules are unchanged by the UI-01 implementation. The old NIHR regressions were updated to make the newly required case selections explicit rather than relying on historical defaults; `FORB_05` was strengthened so an empty output cannot pass vacuously. Official HSR Regression run `36337880603` succeeded: `75/75 passed`. PR `#22` is now **TECHNICALLY VERIFIED for UI-01**, but remains Draft and is not Medical/Regulatory approval or merge authorization.
+- [#23](https://github.com/KnoxiCoke/Esur22/pull/23) — F09 technical fixes and CI runner pin. Open Draft at `fde73dfe022003f7764318acdd1a526c49ae43a2`. Official HSR Regression passed 93/93. See the F09 verification record under Regression protection. The controlled application on main remains unchanged.
 - `#13` — separate Laboratory Interference Draft, open at `8996ee5eebb21996444e4a300f7514c1e7758701`. Its EN/DE card objects match the later merged content; check the remaining smoke-test dependency before disposition. Do not close or merge automatically.
 - `#11` — earlier HSR Draft, open at `87655d75e6a75812cf643dbd3539b78e8ffb004a`. It contains distinct deferred HSR overlay content; inventory and decide its disposition separately. Do not merge automatically.
 - `#4` — earlier HSR terminology PR, open at `125c5a909715cdfe6bd98e2ae5e3d6558ada86c3`. Its NIHR labels/brand mapping remain distinct; resolve that mapping before disposition. Do not close or merge automatically.
@@ -420,6 +421,15 @@ Current runtime files:
 - `js/hsr/switch.js`
 - `js/hsr/tryptase.js`
 - `script.js`
+
+### F09 technical verification on Draft PR #23 (2026-12-12)
+
+- **Scope and authority.** The Product Owner authorized publication of the independently tested F09 package in a separate Draft PR, then authorized the isolated CI runner repair and a separate governance record after verification. F09-F01 fixes decimal equality checks. F09-F02 invalidates stale results on edits or reset and prevents language changes from submitting inputs. Medical wording, source mappings, the rule and sample selection are unchanged.
+- **Package identity.** Local package `c21b156f980c44155dde9acccf1244991ad1f1e5` and [remote code commit](https://github.com/KnoxiCoke/Esur22/commit/52452557e9a32b73bbd262a236b77a90ca59fb12) `52452557e9a32b73bbd262a236b77a90ca59fb12` share parent `11fe46f7c72c5bd249101a00df588df3f235b162` and tree `e2beb4b14d4b07a72f294b6ac7b52d6942cfce10`. Git Data created new commit metadata. The full-index remote patch matched the handoff byte for byte. Only `script.js` (+75/−23, blob `df81ba20bc983c42f8f08b0beec1e94e97ca0d2d`) and new `tests/f09.spec.js` (+209, blob `f731fa933097a6d4ed74ab888b816d2b2d2a654c`) changed in that commit.
+- **CI diagnosis.** Both attempts of [run 49027706508](https://github.com/KnoxiCoke/Esur22/actions/runs/49027706508) stopped before test execution. Playwright 1.55.0 could not install Chromium on Ubuntu 26.04. The same failure preceded F09 on [main run 48979149949](https://github.com/KnoxiCoke/Esur22/actions/runs/48979149949).
+- **Isolated repair.** Branch `fix/f09-controlled-technical` advanced to `fde73dfe022003f7764318acdd1a526c49ae43a2`. The only additional change was `runs-on` from `ubuntu-latest` to `ubuntu-24.04` in `.github/workflows/hsr-regression.yml` (blob `128c9075f4e9da234c039c565a894f2a2409360c`). The two F09 blobs remained byte-identical. The remote PR diff matched all three expected files. The branch and GitHub test merge `064e82b58b7352068f8ba2b3b078057002a087bb` both had tree `6258043a797c579c03cd56ac5727bb9156c9ed06`.
+- **TECHNICAL VERIFIED PASS.** Local Chromium passed 93/93. Official [HSR Regression run 49028333337](https://github.com/KnoxiCoke/Esur22/actions/runs/49028333337/job/150806091839) checked out the test merge above on Ubuntu 24.04 and ran the full `npm test` suite. All 74 existing and 19 new F09 tests passed (93/93, zero skipped). The job also reported two high-severity npm audit findings and a Node 20 action runtime deprecation warning. Dependency assessment and upgrades remain separate work.
+- **Boundaries.** The runner repair applies only to PR #23. The main workflow still uses `ubuntu-latest`. The main application remains at `1ebbe97b555673dd59c5c708532d39040291c303`. Esur2/main remained at `188dd11f101f3d50ec9cac9095a93007876768be`. PRs #21 and #22 remained open Drafts at the heads recorded above. No new Source QA or Internal Medical Lock, no Human Medical Affairs sign-off or Regulatory decision. The F09 sample-selection question remains open. No F09 merge, release, deployment or Go Live.
 
 ## Refactor status
 
@@ -1094,6 +1104,7 @@ Current parallel workstreams are:
 3. **Design:** use `Esur2/main` as the visual design/integration sandbox. Medical strings and medical logic are frozen during design iteration. Per the Product Owner decision of 2026-09-27, accepted visual-design work remains in `Esur2`; do not transfer it to `Esur22` unless the Product Owner gives new explicit authorization.
 4. **PR #12:** no merge. Reconcile against current `main` and reverify only when/if the modularized branch is brought forward.
 5. **Regulatory:** after Medical clarifies applicability/limits, hand the consolidated intended purpose/function package to Bayer RA/Legal for qualification/classification.
+6. **F09:** keep PR #23 Draft. Obtain a separate Product Owner decision on the main CI runner before changing it. Reverify the PR against any updated base before considering further disposition.
 
 Do not treat the `Esur2` integration build, a Source-QA PASS, a green technical test, or a Draft PR as a Medical/Regulatory approval.
 
