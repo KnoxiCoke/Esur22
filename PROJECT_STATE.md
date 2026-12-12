@@ -19,7 +19,7 @@ GitHub remote state is authoritative for code and refs. This file is the authori
 
 - **Governance repair (2026-09-29):** live commit `3e0d0a7b59dae8db3fa96a21119168132135420c` unexpectedly replaced the authoritative `PROJECT_STATE.md` with the literal text `PLACEHOLDER` while carrying a POSTER-related commit message. This conflicted with the last intact authoritative state and with the Product Owner's explicit instruction to accept **DOC-01 V2 only**. The intact state from `01ea9f9aec02623b7dc39b63374a802189bf852f` was restored, DOC-01 V2 acceptance was recorded, and no POSTER-01/02 project-state entry was accepted from that conflicting commit.
 
-Last remote verification: 2026-10-15
+Last remote verification: 2026-12-12 (MED-01 V4 archive scope; previous broader project verification 2026-10-15)
 
 ## Current verified baseline
 
@@ -204,6 +204,24 @@ The original MED-01 pack used existing project source mappings without a new sou
 - **Archive action:** GitHub documentation/binary archive only; this is not a modification of `Esur22` application source or the `Esur2` preview. The Product Owner also requested permanent retention of this V3 file to avoid losing review materials.
 - **Next action:** Provide the archived review draft and exact source pages to the authorized Human Medical Affairs reviewer. Collect a documented `CONFIRM / CHANGE / NOT APPLICABLE / REVIEW REQUIRED` decision per module and the specific F11 source-condition questions; record the signed outcome in `PROJECT_STATE.md` before any separately authorized Medical UI changes.
 
+#### MED-01 Revision 4 — Product Owner-accepted review draft, archived and byte-verified (2026-12-12)
+
+- **Authorization:** Product Owner explicitly accepted the four supplied V4 DOCX files as a draft for Human Medical Affairs review and authorized only their unchanged archive in `Esur22/main/docs/medical/`, SHA-256 verification, and this subsequent PROJECT_STATE update. No Medical application, code, PR, release or approval changes were authorized.
+- **Archive commit:** `db13b35c6eeeeda2706eda78e5073dbbcdca10f2`, parent `17d7c20624ef80914dce141360df6c84969c24d1`, tree `60f8ec577fdcfa28620621cbc2fbeb0bfe094c91`. Remote tree/diff verified exactly four added DOCX files; all previously tracked files unchanged. The four originals were recovered losslessly from the Product Owner-uploaded transport file and matched the original uploaded DOCX bytes locally. All four were fetched again from the remote commit and independently SHA-256 checked against the original values.
+
+| Archived original (relative to repository root) | Bytes | SHA-256 | Git blob SHA |
+|---|---:|---|---|
+| [MED-01-Medical-Review-Pack-V4-ESUR-2026-12-12.docx](docs/medical/MED-01-Medical-Review-Pack-V4-ESUR-2026-12-12.docx) | 54809 | `e13fa19948a8ed3c3bd085c887158e25901f6827ceac8a2635e334f32411f5ac` | `b1aad10b1c38dd4afda3cbd4fad87132db004307` |
+| [MED-01-Entscheidungsbogen-V4-ESUR-2026-12-12.docx](docs/medical/MED-01-Entscheidungsbogen-V4-ESUR-2026-12-12.docx) | 44175 | `a15144cf1f1a8708424dc81d8bfc88b6254c39a910907b33fab1f85f13e1ebdf` | `31fcb6b4abd2d2e7f05c917d39f24a7ada3a6b9b` |
+| [MED-01-QA-Register-V4-ESUR-2026-12-12.docx](docs/medical/MED-01-QA-Register-V4-ESUR-2026-12-12.docx) | 47322 | `e22d640dbf1e80b90a0d4f892ccb688d5c0085c917824ed45b2f8987959742ad` | `03b27ff25060a6be2c6a0784c25c5652a717cba6` |
+| [MED-01-Begleitmail-V4-ESUR-2026-12-12.docx](docs/medical/MED-01-Begleitmail-V4-ESUR-2026-12-12.docx) | 39239 | `cf8f256e4edf4a202d86bc2cf55af70b99fe7dbe9ad0b43be91b15aadd16dee5` | `c3db4141682d798a84964e9e79a2abd00ba7a3b1` |
+
+- **V3 retention:** the archived reconstructed V3 remains unchanged: 48,824 bytes, blob `2fa917a37b1855175ceb2ee1110c99229114d029`, SHA-256 `bb59d925d71d8fcf76ed81185fcf270764e99ea27c2c769d0423d48d8bb76376`; independently re-fetched and verified.
+- **V4 scope and evidence:** targeted revision of reconstructed V3; the four supplied documents comprise a 10-page review pack, 3-page decision form, 5-page QA register and 1-page cover email draft. The QA register reports preservation of 13 original module questions, verification of 17 source locators, correction of F05 Part 1 Figure 2 to printed p. 6803 / PDF p. 6, and a total of 20 decision IDs including two new questions (F05-D and F11-D). The Product Owner accepted the package for review only after targeted document consistency and source spot-checks; no full independent repeat of all 17 source checks, V3-to-V4 audit or technical validation is claimed by this archive action. Technical F09 defects remain distinct from the unresolved Medical sampling question.
+- **Verified refs:** controlled application baseline remains `1ebbe97b555673dd59c5c708532d39040291c303`; Esur2/main remains `188dd11f101f3d50ec9cac9095a93007876768be`; PR #21 remains open Draft at `b388923110abe828fea6de469e71a5dd7a255880` and PR #22 remains open Draft at `969af23b108e49d5794c1d65f95b862b9dfebf04`. This archive does not change the application baseline.
+- **Current status:** MED-01 V4 is the current Product Owner-accepted `DRAFT — FOR HUMAN MEDICAL AFFAIRS REVIEW ONLY`; V2/V3 records are historical. Human Medical Affairs review/sign-off remains PENDING; no new Source-QA PASS, Internal Medical Lock, Regulatory qualification, technical validation, merge approval, release or Go Live. PR #21 remains a separate Medical package; PR #22 remains Draft. No email was sent as part of this action.
+- **Exact next action:** Product Owner forwards V4 review pack, decision form and QA register to authorized Human Medical Affairs using the prepared email draft, providing the authorized original 2025 sources and clearly versioned controlled application evidence/access (Preview separately identified). Request a documented response per decision ID. Record the actual human decisions in PROJECT_STATE before any separately authorized Medical implementation. The F09 technical integration requires separate explicit authorization.
+
 #### Independent blind audit — Gemini, 2026-09-27
 
 A read-only independent blind source audit was run against the MED-01 pack using only the authorized 2025 ESUR sources for the five modules. Gemini had no live GitHub access; ChatGPT subsequently re-verified the live Esur22 state and independently reconciled the reported findings against the authorized sources.
@@ -339,7 +357,7 @@ After the 2025 Medical content has completed its source audit and Content Freeze
 - Current `main` application baseline: `1ebbe97b555673dd59c5c708532d39040291c303`. Official HSR Regression run `36321577992`: successful, `74/74 passed`.
 - Medical Freeze / `v0.9.0-medical-review`: still open. No Human Medical Affairs final sign-off.
 - Practice Changes 2018→2025: nine prior card workflows completed; Draft PR `#21` revises two cards with source-QA PASS only.
-- MED-01 Revision 2: **independent Gemini closure audit completed** with result `READY FOR HUMAN MEDICAL AFFAIRS REVIEW`; revised source locators were reported correct, F02 known/unknown culprit and F05 adult-population boundaries were correctly left as Human Medical Affairs questions, F09 was confirmed as compatible source detail rather than a source contradiction, and no hard failures were reported. Human Medical Affairs review/answers are still pending. This remains source-QA support, not Human Medical Affairs approval.
+- MED-01 Revision 4: **Product Owner-accepted draft for Human Medical Affairs review; four original DOCX files archived and remote SHA-256 verified 2026-12-12.** V2 Gemini closure audit remains historical evidence. Human Medical Affairs decisions/sign-off are pending; V4 acceptance and archiving are not Medical approval. See the MED-01 V4 archive section for exact provenance, hashes and scope.
 - Regulatory/intended-use preparation: RA-01 functional inventory, RA-02 intended-use decision sheet and RA-03 Product-Owner intended-use draft have been prepared. They do not constitute Regulatory qualification.
 - Product-Owner intent currently recorded: voluntary professional work aid for radiology professionals; learning/lookup plus support in real clinical cases. F05 may also be used during an acute reaction. Clinical responsibility remains with the medical professional.
 - Formal Bayer RA/Legal qualification/classification: **not performed**. No MDSW qualification or Rule-11 class conclusion is recorded.
@@ -1071,7 +1089,7 @@ Do **not** continue the old card-audit sequence described in earlier versions of
 
 Current parallel workstreams are:
 
-1. **Human Medical Affairs:** MED-01 Revision 2 has completed independent closure QA and is ready to send for F02/F05/F07/F09/F11 review. Human Medical Affairs confirmation/corrections remain pending; the Gemini result does not replace that sign-off. PR `#21` remains a separate Medical review package.
+1. **Human Medical Affairs:** send archived MED-01 Revision 4 (review pack, decision form and QA register) with the original source pages and clearly versioned controlled-application evidence/access to the authorized reviewer; use the archived cover email draft. Collect documented decisions by ID. Human Medical Affairs confirmation/corrections remain pending. PR `#21` remains a separate Medical review package. No additional general AI audit is required by this archive milestone.
 2. **UI-01:** regression repair is complete and official CI is green (`75/75`). Keep PR `#22` Draft unless/until the Product Owner explicitly authorizes its controlled next disposition; technical verification does not imply Medical/Regulatory approval.
 3. **Design:** use `Esur2/main` as the visual design/integration sandbox. Medical strings and medical logic are frozen during design iteration. Per the Product Owner decision of 2026-09-27, accepted visual-design work remains in `Esur2`; do not transfer it to `Esur22` unless the Product Owner gives new explicit authorization.
 4. **PR #12:** no merge. Reconcile against current `main` and reverify only when/if the modularized branch is brought forward.
