@@ -2795,38 +2795,65 @@ ${renderAcuteList(content.arrest)}
     `;
   }
 
+  function compareTryptaseDecimals(baselineRaw, acuteRaw) {
+    // Compare acute - (12/10 * baseline) - 2 with zero, using the full input
+    // decimals. No binary rounding, fixed decimal-place limit or epsilon.
+    const decimal = (raw) => {
+      const [mantissa, exponent = "0"] = raw.toLowerCase().split("e");
+      const [whole, fraction = ""] = mantissa.split(".");
+      return { coefficient: BigInt(whole + fraction), exponent: BigInt(exponent) - BigInt(fraction.length) };
+    };
+    const baseline = decimal(baselineRaw);
+    let terms = [decimal(acuteRaw),
+      { coefficient: -12n * baseline.coefficient, exponent: baseline.exponent - 1n },
+      { coefficient: -2n, exponent: 0n }];
+    const order = ({ coefficient, exponent }) =>
+      BigInt((coefficient < 0n ? -coefficient : coefficient).toString().length) + exponent;
+
+    // At most three signed terms. Combine adjacent decimal orders exactly.
+    // A term >= two orders above the others dominates their combined magnitude.
+    // This avoids allocating billions of zeros for inputs such as 1e-1000000000.
+    while (true) {
+      terms = terms.filter(term => term.coefficient !== 0n);
+      if (!terms.length) return true;
+      terms.sort((a, b) => order(a) > order(b) ? -1 : order(a) < order(b) ? 1 : 0);
+      if (terms.length === 1 || order(terms[0]) - order(terms[1]) >= 2n) {
+        return terms[0].coefficient > 0n;
+      }
+      const [a, b] = terms.splice(0, 2);
+      const exponent = a.exponent < b.exponent ? a.exponent : b.exponent;
+      terms.push({ coefficient: a.coefficient * 10n ** (a.exponent - exponent)
+        + b.coefficient * 10n ** (b.exponent - exponent), exponent });
+    }
+  }
+
+  // Only Calculate creates a submission. Rendering can translate it or discard it.
+  let tryptaseSubmission = null;
+
   function renderTryptase() {
     if (!tryptaseOutput) return;
-    if (!tryptaseOutput.dataset.ready) {
+    if (tryptaseSubmission && (
+      tryptaseSubmission.baselineRaw !== document.getElementById("baseline")?.value?.trim() ||
+      tryptaseSubmission.acuteRaw !== document.getElementById("acute")?.value?.trim()
+    )) {
+      tryptaseSubmission = null;
+    }
+
+    if (!tryptaseSubmission) {
+      delete tryptaseOutput.dataset.ready;
       tryptaseOutput.innerHTML = `
         <div class="hint">${escapeHtml(t("tryptase_default"))}</div>
         <div class="hint" style="margin-top:10px">${escapeHtml(t("tryptase_formula"))}</div>
       `;
+      return;
     }
-  }
-
-  function calcTryptase() {
-    if (!tryptaseOutput) return;
-
-    const baselineRaw = document.getElementById("baseline")?.value?.trim() ?? "";
-    const acuteRaw = document.getElementById("acute")?.value?.trim() ?? "";
-
-    if (baselineRaw === "" || acuteRaw === "") {
+    if (tryptaseSubmission.invalid) {
+      delete tryptaseOutput.dataset.ready;
       tryptaseOutput.innerHTML = `<div class="hint">${escapeHtml(t("tryptase_invalid"))}</div>`;
       return;
     }
 
-    const baseline = Number(baselineRaw);
-    const acute = Number(acuteRaw);
-
-    if (!Number.isFinite(baseline) || !Number.isFinite(acute) || baseline < 0 || acute < 0) {
-      tryptaseOutput.innerHTML = `<div class="hint">${escapeHtml(t("tryptase_invalid"))}</div>`;
-      return;
-    }
-
-    const threshold = (1.2 * baseline) + 2;
-    const significant = acute >= threshold;
-
+    const { threshold, acute, baseline, significant } = tryptaseSubmission;
     tryptaseOutput.innerHTML = `
       <div><strong>${escapeHtml(t("tryptase_threshold"))}:</strong> ${fmt(threshold)} ng/mL</div>
       <div><strong>${escapeHtml(t("tryptase_acute"))}:</strong> ${fmt(acute)} ng/mL</div>
@@ -2837,6 +2864,33 @@ ${renderAcuteList(content.arrest)}
     `;
 
     tryptaseOutput.dataset.ready = "1";
+  }
+
+  function calcTryptase() {
+    if (!tryptaseOutput) return;
+
+    const baselineRaw = document.getElementById("baseline")?.value?.trim() ?? "";
+    const acuteRaw = document.getElementById("acute")?.value?.trim() ?? "";
+
+    if (baselineRaw === "" || acuteRaw === "") {
+      tryptaseSubmission = { baselineRaw, acuteRaw, invalid: true };
+      renderTryptase();
+      return;
+    }
+
+    const baseline = Number(baselineRaw);
+    const acute = Number(acuteRaw);
+
+    if (!Number.isFinite(baseline) || !Number.isFinite(acute) || baseline < 0 || acute < 0) {
+      tryptaseSubmission = { baselineRaw, acuteRaw, invalid: true };
+      renderTryptase();
+      return;
+    }
+
+    const threshold = (1.2 * baseline) + 2;
+    const significant = compareTryptaseDecimals(baselineRaw, acuteRaw);
+    tryptaseSubmission = { baselineRaw, acuteRaw, baseline, acute, threshold, significant };
+    renderTryptase();
   }
 
   function renderNihr() {
@@ -3149,14 +3203,6 @@ ${renderAcuteList(content.arrest)}
 }
 
   function refreshComputedModulesAfterLanguageChange() {
-    const baselineVal = document.getElementById("baseline")?.value ?? "";
-    const acuteVal = document.getElementById("acute")?.value ?? "";
-    if (baselineVal !== "" && acuteVal !== "") {
-      calcTryptase();
-    } else {
-      renderTryptase();
-    }
-
     renderNihr();
     renderChanges();
   }
@@ -3241,6 +3287,7 @@ ${renderAcuteList(content.arrest)}
 
     document.querySelectorAll(".nihr-check").forEach((el) => (el.checked = false));
 
+    tryptaseSubmission = null;
     if (tryptaseOutput) {
       delete tryptaseOutput.dataset.ready;
       tryptaseOutput.innerHTML = "";
@@ -3347,6 +3394,11 @@ if (stickyDisclaimer) {
   // Tryptase calculator
   const calcBtn = document.getElementById("calcTryptase");
   if (calcBtn) calcBtn.addEventListener("click", calcTryptase);
+  ["baseline", "acute"].forEach((id) => {
+    const input = document.getElementById(id);
+    input?.addEventListener("input", renderTryptase);
+    input?.addEventListener("change", renderTryptase);
+  });
 
 
 
